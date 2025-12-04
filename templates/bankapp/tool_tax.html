@@ -1,0 +1,17 @@
+{% extends 'bankapp/base.html' %}
+{% block content %}
+<h2>Taxable Income Calculator</h2>
+<form method="post">{% csrf_token %}
+  <div class="mb-2">Gross Income: <input name="gross_income" class="form-control"/></div>
+  <div class="mb-2">Deductions (one per line, name:amount): <textarea name="deductions" class="form-control" rows="4"></textarea></div>
+  <div class="mb-2">Exemptions (one per line, name:amount): <textarea name="exemptions" class="form-control" rows="4"></textarea></div>
+  <button class="btn btn-primary">Compute</button>
+</form>
+
+{% if result %}
+  <hr/>
+  <h4>Result</h4>
+  <pre>{{ result }}</pre>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends 'bankapp/base.html' %}
+{% block content %}
+<h2>SIP Calculator</h2>
+<form method="post">{% csrf_token %}
+  <div class="mb-2">Monthly Investment: <input name="monthly_investment" class="form-control"/></div>
+  <div class="mb-2">Annual Rate: <input name="annual_rate" class="form-control"/></div>
+  <div class="mb-2">Months: <input name="months" class="form-control"/></div>
+  <div class="mb-2"><label><input type="checkbox" name="payment_at_begin"/> Payment at beginning</label></div>
+  <button class="btn btn-primary">Calculate</button>
+</form>
+{% if result %}
+<pre>{{ result }}</pre>
+{% endif %}
+{% endblock %}

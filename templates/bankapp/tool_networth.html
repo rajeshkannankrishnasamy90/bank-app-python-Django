@@ -1,0 +1,16 @@
+{% extends 'bankapp/base.html' %}
+{% block content %}
+<h2>Net Worth Calculator</h2>
+<form method="post">{% csrf_token %}
+  <div class="mb-2">Assets (one per line, name:amount): <textarea name="assets" class="form-control" rows="4"></textarea></div>
+  <div class="mb-2">Liabilities (one per line, name:amount): <textarea name="liabilities" class="form-control" rows="4"></textarea></div>
+  <button class="btn btn-primary">Compute</button>
+</form>
+
+{% if result %}
+  <hr/>
+  <h4>Result</h4>
+  <pre>{{ result }}</pre>
+{% endif %}
+
+{% endblock %}

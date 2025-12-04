@@ -1,0 +1,155 @@
+{% extends 'bankapp/base.html' %}
+{% block content %}
+
+<form method="post">{% csrf_token %}
+
+    <div class="container my-4">
+        <div class="row g-3">
+            <div class="col-12 col-lg-6">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h2 class="card-title">RD Calculator</h2>
+                        <div style="position: relative; height: 300px;">
+                            <div class="mb-3 d-flex align-items-center">
+                                <label class="me-3">Monthly Deposit:</label>
+                                <input type="range" id="monthly_deposit" name="monthly_deposit" min="100" max="10000"
+                                    step="50" value="500" class="form-range me-3" style="flex:1;" />
+                                <input type="number" id="monthly_deposit_num" min="100" max="10000" step="50"
+                                    value="500" class="form-control" style="width:140px;" />
+                            </div>
+
+                            <div class="mb-3 d-flex align-items-center">
+                                <label class="me-3">Annual Rate (%):</label>
+                                <input type="range" id="annual_rate" name="annual_rate" min="0" max="20" step="0.1"
+                                    value="8" class="form-range me-3" style="flex:1;" />
+                                <input type="number" id="annual_rate_num" min="0" max="20" step="0.1" value="8"
+                                    class="form-control" style="width:120px;" />
+                            </div>
+
+                            <div class="mb-3 d-flex align-items-center">
+                                <label class="me-3">Months:</label>
+                                <input type="range" id="months" name="months" min="1" max="360" step="1" value="12"
+                                    class="form-range me-3" style="flex:1;" />
+                                <input type="number" id="months_num" min="1" max="360" step="1" value="12"
+                                    class="form-control" style="width:100px;" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-lg-6">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h3 class="card-title">Projected RD Growth</h3>
+                        <div style="position: relative; height: 300px;">
+                            <canvas id="rdChart"></canvas>
+                            <p>Maturity value: <strong id="maturity_val">-</strong> | Total deposits: <strong
+                                    id="deposits_val">-</strong> |
+                                Interest: <strong id="interest_val">-</strong></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- <br/>
+  <button class="btn btn-primary">Calculate</button> -->
+</form>
+
+<script>
+    const md = document.getElementById('monthly_deposit');
+    const mdNum = document.getElementById('monthly_deposit_num');
+    md.addEventListener('input', () => { mdNum.value = md.value; });
+    mdNum.addEventListener('input', () => { let v = Number(mdNum.value); if (isNaN(v)) v = 0; md.value = v; });
+
+    const ar = document.getElementById('annual_rate');
+    const arNum = document.getElementById('annual_rate_num');
+    ar.addEventListener('input', () => { arNum.value = ar.value; });
+    arNum.addEventListener('input', () => { let v = Number(arNum.value); if (isNaN(v)) v = 0; ar.value = v; });
+
+    const mo = document.getElementById('months');
+    const moNum = document.getElementById('months_num');
+    mo.addEventListener('input', () => { moNum.value = mo.value; });
+    moNum.addEventListener('input', () => { let v = parseInt(moNum.value); if (isNaN(v)) v = 0; mo.value = v; });
+</script>
+<!-- RD accumulation chart -->
+
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const ctx = document.getElementById('rdChart').getContext('2d');
+        let rdChart = new Chart(ctx, {
+            type: 'line',
+            data: { labels: [], datasets: [{ label: 'Balance', data: [], borderColor: 'rgba(54,162,235,1)', backgroundColor: 'rgba(54,162,235,0.2)', fill: true }] },
+            options: { responsive: true, scales: { x: { title: { display: true, text: 'Month' } }, y: { title: { display: true, text: 'Balance' } } } }
+        });
+
+        const paymentBeginCheckbox = document.createElement('input');
+        paymentBeginCheckbox.type = 'checkbox';
+        paymentBeginCheckbox.id = 'payment_at_begin';
+        const pbLabel = document.createElement('label');
+        pbLabel.style.marginLeft = '8px';
+        pbLabel.appendChild(paymentBeginCheckbox);
+        pbLabel.append(' Payment at beginning');
+        // insert after the form
+        const form = document.querySelector('form');
+        form.parentNode.insertBefore(pbLabel, form.nextSibling);
+
+        function computeSeries() {
+            const D = parseFloat(document.getElementById('monthly_deposit').value) || 0;
+            const annual = parseFloat(document.getElementById('annual_rate').value) || 0;
+            const n = parseInt(document.getElementById('months').value) || 0;
+            const paymentAtBegin = document.getElementById('payment_at_begin').checked;
+
+            const i = annual / 100.0 / 12.0;
+            const labels = [];
+            const data = [];
+            for (let k = 1; k <= n; k++) {
+                labels.push(k.toString());
+                let val = 0.0;
+                if (i === 0) {
+                    val = D * k;
+                } else {
+                    val = D * (Math.pow(1 + i, k) - 1) / i;
+                    if (paymentAtBegin) { val = val * (1 + i); }
+                }
+                data.push(Number(val.toFixed(2)));
+            }
+
+            const maturity = data.length ? data[data.length - 1] : 0;
+            const deposits = D * n;
+            const interest = maturity - deposits;
+
+            return { labels, data, maturity, deposits, interest };
+        }
+
+        function updateChart() {
+            const res = computeSeries();
+            rdChart.data.labels = res.labels;
+            rdChart.data.datasets[0].data = res.data;
+            rdChart.update();
+            document.getElementById('maturity_val').textContent = res.maturity.toFixed(2);
+            document.getElementById('deposits_val').textContent = res.deposits.toFixed(2);
+            document.getElementById('interest_val').textContent = res.interest.toFixed(2);
+        }
+
+        // wire range inputs + numeric inputs + the created checkbox
+        ['monthly_deposit', 'annual_rate', 'months'].forEach(id => {
+            const el = document.getElementById(id);
+            const num = document.getElementById(id + '_num');
+            if (el) el.addEventListener('input', updateChart);
+            if (num) num.addEventListener('input', updateChart);
+        });
+        document.getElementById('payment_at_begin').addEventListener('change', updateChart);
+
+        // initial draw
+        updateChart();
+    });
+</script>
+<!-- {% if result %}
+<pre>{{ result }}</pre>
+{% endif %} -->
+{% endblock %}

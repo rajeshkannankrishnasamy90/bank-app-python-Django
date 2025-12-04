@@ -1,0 +1,19 @@
+{% extends 'bankapp/base.html' %}
+{% block content %}
+<h2>Home Loan Eligibility Estimator</h2>
+<form method="post">{% csrf_token %}
+  <div class="mb-2">Monthly Income: <input name="monthly_income" class="form-control"/></div>
+  <div class="mb-2">Existing EMI (monthly): <input name="existing_emi" class="form-control"/></div>
+  <div class="mb-2">Interest Rate (% per annum): <input name="interest_rate" class="form-control"/></div>
+  <div class="mb-2">Tenure (years): <input name="tenure_years" class="form-control"/></div>
+  <div class="mb-2">FOIR (0-1, default 0.4): <input name="foir" class="form-control" value="0.4"/></div>
+  <button class="btn btn-primary">Estimate</button>
+</form>
+
+{% if result %}
+  <hr/>
+  <h4>Result</h4>
+  <pre>{{ result }}</pre>
+{% endif %}
+
+{% endblock %}

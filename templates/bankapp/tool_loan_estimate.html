@@ -1,0 +1,22 @@
+{% extends 'bankapp/base.html' %}
+{% block content %}
+  <h2>Loan Amount Estimate</h2>
+  <p>Enter applicant details and get a predicted maximum loan amount (synthetic model).</p>
+  {% if not model_exists %}
+    <div class="alert alert-warning">Model not found. Run <code>python ml/generate_and_train.py</code> to create a model.</div>
+  {% endif %}
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn btn-primary" type="submit">Estimate</button>
+  </form>
+
+  {% if prediction is not None %}
+    <hr />
+    <h4>Predicted maximum loan amount (₹):</h4>
+    <div class="alert alert-success"><strong>{{ prediction|floatformat:2 }}</strong></div>
+  {% elif request.method == 'POST' %}
+    <div class="alert alert-danger">Model not available. Please run training script.</div>
+  {% endif %}
+
+{% endblock %}

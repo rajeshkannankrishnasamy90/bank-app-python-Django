@@ -1,0 +1,12 @@
+{% extends 'bankapp/base.html' %}
+{% block content %}
+<div class="container mt-4">
+  <h2>Retrain ML Model (staff only)</h2>
+  {% if status.started %}
+    <div class="alert alert-success">{{ status.message }}</div>
+  {% else %}
+    <div class="alert alert-warning">{{ status.message }}</div>
+  {% endif %}
+  <p><a class="btn btn-primary" href="">Run again</a></p>
+</div>
+{% endblock %}

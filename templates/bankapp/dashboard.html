@@ -1,0 +1,85 @@
+{% extends 'bankapp/base.html' %}
+{% block content %}
+ {% if user.is_authenticated %}
+ <h2>Dashboard</h2>
+  <div class="card mb-3">
+    <div class="card-body">
+      <h5 class="card-title">Welcome, {{ user.get_full_name|default:user.username|title }}!</h5>
+      <p class="card-text text-muted">A small deposit every month builds a big future!.</p>
+    </div>
+  </div>
+  {% endif %}
+<p>Balance: <strong>{{ account.balance }}</strong></p>
+<p><a class="btn btn-success" href="{% url 'deposit' %}">Deposit</a> <a class="btn btn-warning" href="{% url 'withdraw' %}">Withdraw</a> <a class="btn btn-info" href="{% url 'tools_menu' %}">Tools</a></p>
+<h3>Recent Transactions</h3>
+<ul>
+  {% for tx in transactions %}
+    <li>{{ tx.timestamp }} - {{ tx.type }} - {{ tx.amount }} - balance after: {{ tx.balance_after }}</li>
+  {% empty %}
+    <li>No transactions yet.</li>
+  {% endfor %}
+</ul>
+{% if chart_data.labels %}
+<h3>Balance Over Time</h3>
+
+<div class="container my-4"> 
+  <div class="row g-3">
+    <div class="col-12 col-lg-6">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h3 class="card-title">Balance Over Time</h3>
+          <div style="position: relative; height: 300px;">
+            <canvas id="balanceChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-6">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h3 class="card-title">Deposits vs Withdrawals</h3>
+          <div style="position: relative; height: 300px;">
+            <canvas id="pctChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  const chartPayload = JSON.parse('{{ chart_json|escapejs }}');
+  const labels = chartPayload.labels || [];
+  const balances = chartPayload.balances || [];
+  const deposits = chartPayload.deposits || 0;
+  const withdraws = chartPayload.withdraws || 0;
+
+  const ctx = document.getElementById('balanceChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'Balance',
+        data: balances,
+        borderColor: 'rgba(75, 192, 192, 1)',
+        backgroundColor: 'rgba(75, 192, 192, 0.2)',
+        fill: true,
+      }]
+    },
+    options: { responsive: true }
+  });
+
+  const ctx2 = document.getElementById('pctChart').getContext('2d');
+  new Chart(ctx2, {
+    type: 'pie',
+    data: {
+      labels: ['Deposits', 'Withdrawals'],
+      datasets: [{ data: [deposits, withdraws], backgroundColor: ['#4CAF50', '#FF6384'] }]
+    },
+    options: { responsive: true }
+  });
+</script>
+{% endif %}
+{% endblock %}

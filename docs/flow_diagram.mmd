@@ -1,0 +1,48 @@
+%% Flow diagrams for FinanceTools app
+
+flowchart LR
+  subgraph Auth
+    R[Register] --> LR[Login/Register POST]
+    LR --> CreateUser[Create User]
+    CreateUser --> CreateAccount[Create Account(balance=0)]
+    CreateAccount --> Dashboard[Dashboard]
+  end
+
+  subgraph Transactions
+    Dashboard --> Deposit[Deposit Form]
+    Deposit --> DepositPOST[POST /deposit/]
+    DepositPOST --> UpdateAcct[Account.deposit(amount)]
+    UpdateAcct --> TxnCreate[Create Transaction]
+    TxnCreate --> Dashboard
+
+    Dashboard --> Withdraw[Withdraw Form]
+    Withdraw --> WithdrawPOST[POST /withdraw/]
+    WithdrawPOST --> TryWithdraw[Account.withdraw(amount)]
+    TryWithdraw -->|Success| TxnCreate
+    TryWithdraw -->|Failure| ShowError[Show error to user]
+  end
+
+  subgraph Tools
+    Dashboard --> ToolsMenu[Tools Menu]
+    ToolsMenu --> EMI[EMI]
+    ToolsMenu --> SIP[SIP]
+    ToolsMenu --> FD[FD]
+    ToolsMenu --> RD[RD]
+    ToolsMenu --> Retire[Retirement]
+    ToolsMenu --> HomeLoan[Home Loan]
+    ToolsMenu --> CC[Credit Card]
+    ToolsMenu --> Tax[Tax]
+    ToolsMenu --> Budget[Budget]
+    ToolsMenu --> NetWorth[Net Worth]
+  end
+
+  subgraph ML
+    HomeLoan --> LoanForm[Loan Estimate Form]
+    LoanForm --> LoanPOST[POST Loan form]
+    LoanPOST --> LoadModel{Model available?}
+    LoadModel -- Yes --> Predict[Model.predict(DataFrame)]
+    Predict --> ShowPred[Show prediction]
+    LoadModel -- No --> ShowUnavailable[Show "Model not available"]
+  end
+
+%% End of flow file

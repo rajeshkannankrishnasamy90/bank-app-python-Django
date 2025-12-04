@@ -1,0 +1,14 @@
+{% extends 'bankapp/base.html' %}
+{% block content %}
+<h2>Credit Card Calculator</h2>
+<form method="post">{% csrf_token %}
+  <div>Balance: <input name="balance" class="form-control"/></div>
+  <div>Annual Rate: <input name="annual_rate" class="form-control"/></div>
+  <div>Monthly Payment: <input name="monthly_payment" class="form-control"/></div>
+  <div>Months (optional): <input name="months" class="form-control"/></div>
+  <button class="btn btn-primary">Simulate</button>
+</form>
+{% if result %}
+<pre>{{ result }}</pre>
+{% endif %}
+{% endblock %}

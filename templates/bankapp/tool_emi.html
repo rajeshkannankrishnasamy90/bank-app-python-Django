@@ -1,0 +1,14 @@
+{% extends 'bankapp/base.html' %}
+{% block content %}
+<h2>EMI Calculator</h2>
+<form method="post">{% csrf_token %}
+  <div class="mb-2">Principal: <input name="principal" class="form-control"/></div>
+  <div class="mb-2">Annual Rate (% or decimal): <input name="annual_rate" class="form-control"/></div>
+  <div class="mb-2">Tenure (months): <input name="tenure_months" class="form-control"/></div>
+  <button class="btn btn-primary">Calculate</button>
+</form>
+{% if result %}
+<h3>Result</h3>
+<pre>{{ result }}</pre>
+{% endif %}
+{% endblock %}

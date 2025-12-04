@@ -1,0 +1,9 @@
+{% extends 'bankapp/base.html' %}
+{% block content %}
+<h2>Tools</h2>
+<ul>
+  {% for key, label in tools %}
+    <li><a href="{% url 'tool_'|add:key %}">{{ label }}</a></li>
+  {% endfor %}
+</ul>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends 'bankapp/base.html' %}
+{% block content %}
+<h2>FD Calculator</h2>
+<form method="post">{% csrf_token %}
+  <div>Principal: <input name="principal" class="form-control"/></div>
+  <div>Annual Rate: <input name="annual_rate" class="form-control"/></div>
+  <div>Years: <input name="tenure_years" class="form-control"/></div>
+  <div>Compounding Frequency: <input name="compounding_frequency" value="4" class="form-control"/></div>
+  <button class="btn btn-primary">Calculate</button>
+</form>
+{% if result %}
+<pre>{{ result }}</pre>
+{% endif %}
+{% endblock %}

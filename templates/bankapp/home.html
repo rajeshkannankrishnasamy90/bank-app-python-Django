@@ -1,0 +1,8 @@
+{% extends 'bankapp/base.html' %}
+{% block content %}
+<div class="jumbotron">
+  <h1>Welcome to Finance Tools</h1>
+  <p class="lead">Register or login to access your dashboard and personal finance calculators.</p>
+  <p><a class="btn btn-primary" href="{% url 'register' %}">Register</a> <a class="btn btn-secondary" href="{% url 'login' %}">Login</a></p>
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends 'bankapp/base.html' %}
+{% block content %}
+<h2>Retirement Estimator</h2>
+<form method="post">{% csrf_token %}
+  <div>Current Age: <input name="current_age" class="form-control"/></div>
+  <div>Retirement Age: <input name="retirement_age" class="form-control"/></div>
+  <div>Monthly Expense Today: <input name="monthly_expense_today" class="form-control"/></div>
+  <div>Inflation Rate: <input name="inflation_rate" class="form-control"/></div>
+  <div>Post-retirement Return: <input name="post_retirement_return" class="form-control"/></div>
+  <div>Life Expectancy Age: <input name="life_expectancy_age" class="form-control"/></div>
+  <button class="btn btn-primary">Estimate</button>
+</form>
+{% if result %}
+<pre>{{ result }}</pre>
+{% endif %}
+{% endblock %}
